@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elattar's Novel Revision</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Noto Sans Arabic', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: '#4f46e5', // Indigo
+                        realism: '#3b82f6', 
+                        modernism: '#7c3aed',
+                        postmodernism: '#f59e0b',
+                        metamodernism: '#0d9488',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .arabic-text {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            direction: rtl;
+        }
+        
+        /* Smooth fade transitions for sections */
+        .section-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .section-view.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Card Hover */
+        .movement-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .movement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Sticky Nav Active State */
+        .nav-link.active {
+            color: #4f46e5;
+            background-color: #eef2ff;
+        }
+        
+        /* Fade In Animation classes */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, visibility;
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Flip Card Styles */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+            height: 250px; /* Fixed height for uniformity */
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .flip-card-front {
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .flip-card-back {
+            background-color: #4f46e5;
+            color: white;
+            transform: rotateY(180deg);
+            overflow-y: auto; /* Scroll if content is too long */
+        }
+        
+        /* Hide scrollbar for cleaner look */
+        .flip-card-back::-webkit-scrollbar {
+            width: 4px;
+        }
+        .flip-card-back::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Fixed Navigation -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-md shadow-sm z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="switchTab('history')">
+                    <i data-lucide="book-open" class="h-6 w-6 text-indigo-600"></i>
+                    <div class="flex items-baseline gap-1.5 select-none">
+                        <span class="font-bold text-xl tracking-tight text-slate-900">Novel</span>
+                        <span class="text-[10px] text-slate-400 font-medium uppercase tracking-[0.2em] opacity-60">Elattar</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex space-x-1">
+                    <button onclick="switchTab('history')" id="btn-history" class="nav-link px-3 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-wide">Historical</button>
+                    <button onclick="switchTab('theory')" id="btn-theory" class="nav-link px-3 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-wide">Theoretical</button>
+                    <button onclick="switchTab('questions')" id="btn-questions" class="nav-link px-3 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-wide">Questions</button>
+                    <button onclick="switchTab('quotes')" id="btn-quotes" class="nav-link px-3 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-wide">Quotations</button>
+                    <button onclick="switchTab('definitions')" id="btn-definitions" class="nav-link px-3 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all uppercase tracking-wide">Definitions</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-slate-900 p-2">
+                        <i data-lucide="menu" class="h-6 w-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 absolute w-full shadow-lg">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <button onclick="switchTab('history')" class="block w-full text-left px-4 py-3 rounded-md text-base font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Historical Part</button>
+                <button onclick="switchTab('theory')" class="block w-full text-left px-4 py-3 rounded-md text-base font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Theoretical Part</button>
+                <button onclick="switchTab('questions')" class="block w-full text-left px-4 py-3 rounded-md text-base font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Model Questions</button>
+                <button onclick="switchTab('quotes')" class="block w-full text-left px-4 py-3 rounded-md text-base font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Quotations</button>
+                <button onclick="switchTab('definitions')" class="block w-full text-left px-4 py-3 rounded-md text-base font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-600">Definitions</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="pt-24 pb-24 min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- =========================
+             VIEW 1: HISTORICAL PART
+             ========================= -->
+        <div id="view-history" class="section-view active">
+            <!-- Hero -->
+            <header class="pb-20 text-center fade-in-section">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-6">
+                    The Novel Across the <span class="text-indigo-600">20th Century</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                    Tracing the trajectory from the mirror of Realism to the pendulum of Metamodernism.
+                </p>
+                <div class="arabic-text text-slate-500 text-lg mb-10">
+                    رحلة تطور الرواية: من مرآة الواقعية في القرن التاسع عشر إلى بندول الميتامودرنيزم في القرن الواحد والعشرين.
+                </div>
+            </header>
+
+            <div class="relative">
+                <!-- Timeline Connector -->
+                <div class="hidden lg:block fixed left-10 top-1/2 bottom-0 w-0.5 bg-slate-200 -z-10"></div>
+
+                <!-- 1. REALISM -->
+                <section class="py-12 fade-in-section">
+                    <div class="grid md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-4 lg:col-span-3 md:sticky md:top-24 text-center md:text-left">
+                            <div class="inline-flex items-center justify-center p-4 bg-blue-100 text-realism rounded-2xl mb-4 shadow-sm">
+                                <i data-lucide="maximize" class="h-10 w-10"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-slate-900 mb-2">Realism</h2>
+                            <p class="text-sm font-semibold text-blue-600 uppercase tracking-wider mb-4">19th Century</p>
+                            <div class="text-slate-500 text-sm hidden md:block">The Mirror • Objective Truth • Linear</div>
+                        </div>
+
+                        <div class="md:col-span-8 lg:col-span-9">
+                            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden movement-card">
+                                <div class="p-8">
+                                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                        <i data-lucide="book" class="h-5 w-5 text-realism"></i> The Mirror held up to Reality
+                                    </h3>
+                                    <p class="text-slate-600 leading-relaxed mb-6">
+                                        Realist writers like <strong>Charles Dickens</strong>, <strong>George Eliot</strong>, and <strong>Leo Tolstoy</strong> believed that a novel should be like a <strong>mirror</strong>. Its job is to show life exactly as it is, focusing on ordinary people, social problems, and historical accuracy. The stories were "linear," moving in a straight line from start to finish.
+                                    </p>
+                                    <div class="bg-slate-50 border-r-4 border-realism p-6 rounded-l-xl">
+                                        <h4 class="arabic-text font-bold text-slate-800 mb-2 text-lg">الواقعية: المرآة (القرن التاسع عشر)</h4>
+                                        <p class="arabic-text text-slate-600 leading-relaxed">
+                                            في القرن التاسع عشر، كانت <strong>الواقعية</strong> هي الأساس. تعامل الكتاب (مثل تشارلز ديكنز وتولستوي) مع الرواية كأنها <strong>مرآة</strong> تعكس المجتمع بأمانة. ركزوا على حياة الناس العادية، والمشاكل الاجتماعية، وحكوا القصص بشكل "خطي" (linear) ومنطقي، ليرونا الحقيقة كما هي في الواقع الخارجي.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transition 1 -->
+                <div class="py-10 text-center fade-in-section max-w-3xl mx-auto">
+                    <div class="inline-block p-3 bg-red-50 text-red-600 rounded-full mb-4"><i data-lucide="zap" class="h-6 w-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">The Shift: Trauma & WWI</h3>
+                    <p class="text-slate-600 mb-4 px-4">The "Mirror" broke. The trauma of World War I shattered faith in reason and order. Writers needed a new way to express the chaos inside the mind.</p>
+                    <p class="arabic-text text-slate-500 text-sm px-4">انكسرت "المرآة". صدمة الحرب العالمية الأولى حطمت الثقة في المنطق. احتاج الكتاب لطريقة جديدة للتعبير عن الفوضى داخل العقل.</p>
+                </div>
+
+                <!-- 2. MODERNISM -->
+                <section class="py-12 fade-in-section">
+                    <div class="grid md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-4 lg:col-span-3 md:sticky md:top-24 text-center md:text-left">
+                            <div class="inline-flex items-center justify-center p-4 bg-purple-100 text-modernism rounded-2xl mb-4 shadow-sm">
+                                <i data-lucide="brain-circuit" class="h-10 w-10"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-slate-900 mb-2">Modernism</h2>
+                            <p class="text-sm font-semibold text-purple-600 uppercase tracking-wider mb-4">1890s - 1940s</p>
+                            <div class="text-slate-500 text-sm hidden md:block">The Mind • Subjectivity • Fragmentation</div>
+                        </div>
+
+                        <div class="md:col-span-8 lg:col-span-9">
+                            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden movement-card">
+                                <div class="p-8">
+                                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                        <i data-lucide="layers" class="h-5 w-5 text-modernism"></i> Revolution of the Inner Mind
+                                    </h3>
+                                    <p class="text-slate-600 leading-relaxed mb-4">
+                                        Modernism values <strong>inner consciousness</strong> over "outer reality." Influenced by Freud (unconscious) and Einstein (relativity), writers broke traditional rules.
+                                    </p>
+                                    <ul class="space-y-2 mb-6 text-slate-600 list-disc list-inside marker:text-modernism">
+                                        <li><strong>Stream of Consciousness:</strong> Mimics the messy flow of thoughts.</li>
+                                        <li><strong>Subjectivity:</strong> Focus on individual perception, not facts.</li>
+                                        <li><strong>Fragmentation:</strong> Time moves through memory, not a straight line.</li>
+                                    </ul>
+                                    <div class="bg-purple-50 p-4 rounded-lg mb-6 border-l-4 border-purple-300">
+                                        <p class="text-sm text-purple-900"><strong>Key Example:</strong> Virginia Woolf's <em>Mrs. Dalloway</em> captures "psychological time" where past and present blur.</p>
+                                    </div>
+                                    <div class="bg-slate-50 border-r-4 border-modernism p-6 rounded-l-xl">
+                                        <h4 class="arabic-text font-bold text-slate-800 mb-2 text-lg">الحداثة: العقل والوعي</h4>
+                                        <p class="arabic-text text-slate-600 leading-relaxed mb-2">
+                                            كانت <strong>الحداثة</strong> ثورة اهتمت بـ "الوعي الداخلي". بعد أن غيرت الحرب والنظريات العلمية (فرويد وأينشتاين) فهمنا للعالم، بدأ الكتاب يكسرون القواعد لتصوير هذا العالم غير المستقر.
+                                        </p>
+                                        <ul class="arabic-text list-disc list-inside text-slate-600 space-y-1 pr-4">
+                                            <li><strong>تيار الوعي:</strong> سرد يقلد تدفق الأفكار غير المرتب.</li>
+                                            <li><strong>تجزؤ الزمن:</strong> الزمان أصبح ذكريات ومشاعر متداخلة، وليس خطاً مستقيماً.</li>
+                                            <li><strong>الاغتراب:</strong> شعور الأبطال بالغربة والوحدة.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transition 2 -->
+                <div class="py-10 text-center fade-in-section max-w-3xl mx-auto">
+                    <div class="inline-block p-3 bg-orange-50 text-orange-600 rounded-full mb-4"><i data-lucide="help-circle" class="h-6 w-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">The Crisis: WWII & The Bomb</h3>
+                    <p class="text-slate-600 mb-4 px-4">After the Holocaust and the atomic bomb, sadness turned into skepticism. If the world makes no sense, why try to fix the mirror? Let's play with the shards.</p>
+                    <p class="arabic-text text-slate-500 text-sm px-4">بعد الحرب العالمية الثانية، تحول الحزن إلى شك. إذا كان العالم بلا معنى، فلماذا نحاول إصلاح المرآة؟ قرروا اللعب بالشظايا بدلاً من ذلك.</p>
+                </div>
+
+                <!-- 3. POSTMODERNISM -->
+                <section class="py-12 fade-in-section">
+                    <div class="grid md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-4 lg:col-span-3 md:sticky md:top-24 text-center md:text-left">
+                            <div class="inline-flex items-center justify-center p-4 bg-orange-100 text-postmodernism rounded-2xl mb-4 shadow-sm">
+                                <i data-lucide="puzzle" class="h-10 w-10"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-slate-900 mb-2">Post-modernism</h2>
+                            <p class="text-sm font-semibold text-orange-500 uppercase tracking-wider mb-4">1960s - 1990s</p>
+                            <div class="text-slate-500 text-sm hidden md:block">The Puzzle • Irony • No Absolute Truth</div>
+                        </div>
+
+                        <div class="md:col-span-8 lg:col-span-9">
+                            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden movement-card">
+                                <div class="p-8">
+                                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                        <i data-lucide="smile" class="h-5 w-5 text-postmodernism"></i> The Skeptical Play
+                                    </h3>
+                                    <p class="text-slate-600 leading-relaxed mb-4">
+                                        Postmodernism is radical skepticism. It rejects "Grand Narratives" (big explanations for everything). Instead of mourning the broken world, it <strong>plays</strong> with the pieces using irony.
+                                    </p>
+                                    <div class="grid sm:grid-cols-2 gap-4 mb-6">
+                                        <div class="bg-orange-50 p-3 rounded-lg">
+                                            <h5 class="font-bold text-orange-800 text-sm mb-1">Metafiction</h5>
+                                            <p class="text-xs text-orange-700">Fiction that talks about itself, reminding you it's just a story.</p>
+                                        </div>
+                                        <div class="bg-orange-50 p-3 rounded-lg">
+                                            <h5 class="font-bold text-orange-800 text-sm mb-1">Hyperreality</h5>
+                                            <p class="text-xs text-orange-700">Simulations (media/ads) feel more real than reality itself.</p>
+                                        </div>
+                                    </div>
+                                    <div class="bg-slate-50 border-r-4 border-postmodernism p-6 rounded-l-xl">
+                                        <h4 class="arabic-text font-bold text-slate-800 mb-2 text-lg">ما بعد الحداثة: اللغز والسخرية</h4>
+                                        <p class="arabic-text text-slate-600 leading-relaxed mb-2">
+                                            هنا فقد الإنسان الثقة في كل "حقيقة مطلقة". الفرق الجوهري: الحداثة كانت "حزينة" على تكسر العالم، أما ما بعد الحداثة قررت "تستهزئ" و "تلعب" بهذا التكسر.
+                                        </p>
+                                        <ul class="arabic-text list-disc list-inside text-slate-600 space-y-1 pr-4">
+                                            <li><strong>الميتافيزيقا القصصية:</strong> الكاتب يذكرك دائماً أنها مجرد قصة.</li>
+                                            <li><strong>السخرية والتهكم:</strong> لا شيء يؤخذ بجدية كاملة.</li>
+                                            <li><strong>الواقع الفائق:</strong> الصور والإعلام أصبحت أكثر واقعية من الواقع نفسه.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transition 3 -->
+                <div class="py-10 text-center fade-in-section max-w-3xl mx-auto">
+                    <div class="inline-block p-3 bg-teal-50 text-teal-600 rounded-full mb-4"><i data-lucide="refresh-cw" class="h-6 w-6"></i></div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">The Reaction: Tired of Irony</h3>
+                    <p class="text-slate-600 mb-4 px-4">People got tired of constant cynicism. We wanted to feel real emotions again, but we couldn't just go back to being naive. We needed a balance.</p>
+                    <p class="arabic-text text-slate-500 text-sm px-4">تعب الناس من السخرية المستمرة والفراغ. أردنا أن نشعر بمشاعر حقيقية مرة أخرى، ولكن بتوازن جديد.</p>
+                </div>
+
+                <!-- 4. METAMODERNISM -->
+                <section class="py-12 fade-in-section">
+                    <div class="grid md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-4 lg:col-span-3 md:sticky md:top-24 text-center md:text-left">
+                            <div class="inline-flex items-center justify-center p-4 bg-teal-100 text-metamodernism rounded-2xl mb-4 shadow-sm">
+                                <i data-lucide="activity" class="h-10 w-10"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-slate-900 mb-2">Meta-modernism</h2>
+                            <p class="text-sm font-semibold text-teal-600 uppercase tracking-wider mb-4">21st Century</p>
+                            <div class="text-slate-500 text-sm hidden md:block">The Pendulum • Oscillation • Sincerity + Irony</div>
+                        </div>
+
+                        <div class="md:col-span-8 lg:col-span-9">
+                            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden movement-card">
+                                <div class="p-8">
+                                    <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                        <i data-lucide="move-horizontal" class="h-5 w-5 text-metamodernism"></i> The Oscillating Pendulum
+                                    </h3>
+                                    <p class="text-slate-600 leading-relaxed mb-6">
+                                        Metamodernism is like a <strong>pendulum</strong>. It moves back and forth between Modernist sincerity (hope) and Postmodern irony (doubt). It allows us to search for meaning and connection, even while knowing that the world is messy and uncertain.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2 mb-6">
+                                        <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-sm font-medium">Oscillation</span>
+                                        <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-sm font-medium">New Sincerity</span>
+                                        <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-sm font-medium">Return of Affect</span>
+                                    </div>
+                                    <div class="bg-slate-50 border-r-4 border-metamodernism p-6 rounded-l-xl">
+                                        <h4 class="arabic-text font-bold text-slate-800 mb-2 text-lg">الميتامودرنيزم: البندول (العصر الحالي)</h4>
+                                        <p class="arabic-text text-slate-600 leading-relaxed">
+                                            هي "البندول" الذي يتحرك بين النقيضين. نكون ساخرين وواعين (مثل ما بعد الحداثة)، وفي نفس الوقت صادقين ومخلصين في مشاعرنا (مثل الحداثة). هي محاولة للبحث عن معنى وقيم حقيقية رغم معرفتنا بأن العالم معقد وغير مؤكد.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- =========================
+             VIEW 2: THEORETICAL PART
+             ========================= -->
+        <div id="view-theory" class="section-view">
+            <header class="text-center mb-10 px-4">
+                <h1 class="text-3xl font-bold text-slate-900">Theoretical Part</h1>
+                <p class="text-slate-500">Comprehensive Analysis: Characters, Themes & Techniques</p>
+            </header>
+
+            <div class="max-w-5xl mx-auto px-4 space-y-16">
+                
+                <!-- Topic: Mrs. Dalloway: Characters (Detailed Bullet Points) -->
+                <section class="space-y-6">
+                    <h2 class="text-2xl font-bold text-indigo-700 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                        <i data-lucide="users" class="w-6 h-6"></i> Mrs. Dalloway: Character Study Guide
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Clarissa -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Clarissa Dalloway</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> The protagonist and an upper-class hostess.</li>
+                                <li><strong>Personality:</strong> She loves the simple moments of life (like buying flowers) but hides a lack of inner warmth. She uses her parties to create connections and cover up her deep loneliness.</li>
+                                <li><strong>Significance:</strong> She represents survival and social order. She is the psychological "double" of Septimus; while he succumbs to the modern world's horror, she endures it through social performance.</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Septimus -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Septimus Warren Smith</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Clarissa's tragic double and a WWI veteran.</li>
+                                <li><strong>Personality:</strong> Suffers from severe shell-shock (PTSD). He has lost the ability to feel and is haunted by hallucinations of his dead friend, Evans. He sees too much "truth."</li>
+                                <li><strong>Significance:</strong> He represents the "inner collapse" and the broken reality of the post-war world that Clarissa tries to ignore. His suicide preserves his soul.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Peter Walsh -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Peter Walsh</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Clarissa's old suitor who has returned from India.</li>
+                                <li><strong>Personality:</strong> He is critical of Clarissa's shallow social life but is still deeply obsessed with her. He is emotionally unstable and constantly plays with a pocket-knife.</li>
+                                <li><strong>Significance:</strong> He represents the "past" and the romantic, unpredictable life that Clarissa rejected in favor of safety with Richard.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Sally Seton -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Sally Seton</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Clarissa's wild childhood friend.</li>
+                                <li><strong>Personality:</strong> In youth, she was rebellious (smoked cigars, ran naked). She was Clarissa's true, pure love. Now, she is the wealthy Lady Rosseter.</li>
+                                <li><strong>Significance:</strong> She represents female freedom and passion. Her presence reminds Clarissa of the vibrancy of youth that has been lost.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Richard Dalloway -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Richard Dalloway</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Clarissa's husband and a government official.</li>
+                                <li><strong>Personality:</strong> Reliable, kind, but emotionally reserved. He loves Clarissa but struggles to tell her. He is not intellectual but is very practical.</li>
+                                <li><strong>Significance:</strong> He represents safety, tradition, and the British establishment. He provides the stable life Clarissa needs.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Lucrezia Smith -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Lucrezia (Rezia)</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Septimus's Italian wife (a hat-maker).</li>
+                                <li><strong>Personality:</strong> She loves Septimus but feels frightened and humiliated by his madness. She longs for a normal marriage and children.</li>
+                                <li><strong>Significance:</strong> She represents the innocent civilian victim of the war. She suffers the consequences of her husband's trauma.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Miss Kilman -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Miss Kilman</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> Elizabeth's history tutor.</li>
+                                <li><strong>Personality:</strong> Poor, bitter, and deeply religious. She despises Clarissa's wealth and charm, feeling spiritually superior to her.</li>
+                                <li><strong>Significance:</strong> She represents class conflict and a "soul" without beauty. She is the opposite of Clarissa's social grace.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Sir William Bradshaw -->
+                        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 card-hover">
+                            <h3 class="font-bold text-indigo-800 mb-3 text-lg">Sir William Bradshaw</h3>
+                            <ul class="text-slate-700 space-y-3 list-disc list-inside leading-6 text-sm">
+                                <li><strong>Role:</strong> A famous, wealthy psychiatrist.</li>
+                                <li><strong>Personality:</strong> Obsessed with "Proportion" and conformity. He dominates his patients and crushes their souls instead of healing them.</li>
+                                <li><strong>Significance:</strong> He represents the tyranny of society and cold authority. He is the villain who forces people to conform.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Minor Characters (Detailed Bullets) -->
+                        <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 col-span-1 md:col-span-2 lg:col-span-3">
+                            <h3 class="font-bold text-slate-900 mb-3">Minor Characters</h3>
+                            <ul class="grid md:grid-cols-2 gap-4 text-sm text-slate-700 list-disc list-inside">
+                                <li><strong>Elizabeth Dalloway:</strong> Clarissa's daughter. Dark and exotic. She prefers the country and dogs to parties, showing a shift in generational values.</li>
+                                <li><strong>Hugh Whitbread:</strong> An old friend. The perfect "English gentleman," but ultimately stiff, boring, and obsessed with social rank.</li>
+                                <li><strong>Dr. Holmes:</strong> A general doctor. He dismisses Septimus's pain as "nothing," representing the ignorance of society toward mental health.</li>
+                                <li><strong>Lady Bruton:</strong> An older woman focused on the Empire. She hurts Clarissa by inviting Richard to lunch without her.</li>
+                                <li><strong>The Old Woman:</strong> Clarissa's neighbor. Seen through a window, she represents the privacy of the soul and the continuity of life.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Topic: Mrs. Dalloway: Themes (COMPLETE) -->
+                <section class="space-y-6">
+                    <h2 class="text-2xl font-bold text-indigo-700 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-6 h-6"></i> Core Modernist Themes
+                    </h2>
+                    <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">1. Time and Memory - Subjective Duration Replaces Chronology</h4>
+                                <p class="text-slate-700 leading-7">
+                                    In Mrs. Dalloway, Virginia Woolf rejects linear, chronological time. Instead, she focuses on subjective time, where memories and inner thoughts expand or shrink moments. The past and present flow together through stream of consciousness, showing how personal experience matters more than clock time.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">2. Alienation and Fragmentation of the Self</h4>
+                                <p class="text-slate-700 leading-7">
+                                    The characters experience deep alienation and feel psychologically divided. Clarissa, Septimus, and Peter all struggle with fragmented identities, unable to feel whole or fully connected to others. This reflects the modernist view of the self as unstable and fractured.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">3. Search for Meaning and Fleeting Moments of Connection</h4>
+                                <p class="text-slate-700 leading-7">
+                                    The novel presents life as a search for meaning in a fragmented world. Meaning appears only in brief, fleeting moments—a look, a thought, or a shared experience. Clarissa's party symbolizes the human desire for connection, even if it is temporary.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">4. War and Disillusionment</h4>
+                                <p class="text-slate-700 leading-7">
+                                    World War I deeply shapes the novel, especially through Septimus Smith, whose trauma exposes the emotional cost of war. Woolf presents war as a source of disillusionment, criticizing society's failure to understand or heal psychological wounds.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-indigo-900 text-lg mb-2">5. Feminine Consciousness and Identity</h4>
+                                <p class="text-slate-700 leading-7">
+                                    Woolf explores female inner life and the constraints placed on women by society. Through Clarissa, the novel questions traditional roles of marriage and femininity, emphasizing a woman's struggle to define her identity beyond social expectations.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Topic: 5 Narrative Techniques (FULL & UNSUMMARIZED) -->
+                <section class="space-y-8">
+                    <h2 class="text-2xl font-bold text-indigo-700 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                        <i data-lucide="pen-tool" class="w-6 h-6"></i> The 5 Narrative Techniques (Woolf's Modernist Form)
+                    </h2>
+                    
+                    <div class="space-y-8">
+                        <!-- Technique 1 -->
+                        <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                            <h3 class="font-bold text-slate-900 mb-3 text-xl">1. Stream of Consciousness (Thought as Rhythm)</h3>
+                            <p class="text-slate-700 leading-7 mb-4">
+                                Stream of consciousness is one of the most important modernist techniques used by Virginia Woolf in Mrs. Dalloway. Instead of presenting events in a logical or chronological order, Woolf represents thought as a flowing rhythm. Ideas, memories, and emotions move freely in the character's mind, just as they do in real life. This technique allows the reader to experience the inner life of the characters rather than focusing on external action.
+                            </p>
+                        </div>
+
+                        <!-- Technique 2 -->
+                        <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                            <h3 class="font-bold text-slate-900 mb-3 text-xl">2. Interior Monologue and Free Indirect Discourse</h3>
+                            <p class="text-slate-700 leading-7 mb-4">
+                                Interior monologue allows Woolf to present a character's thoughts directly, without them being spoken aloud. Free indirect discourse, on the other hand, blends the narrator's voice with the character's thoughts. This technique removes clear boundaries between narration and consciousness, making the reader feel closer to the characters' inner worlds.
+                            </p>
+                        </div>
+
+                        <!-- Technique 3 -->
+                        <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                            <h3 class="font-bold text-slate-900 mb-3 text-xl">3. Fragmentation and Multiple Perspectives</h3>
+                            <p class="text-slate-700 leading-7 mb-4">
+                                Fragmentation is a key feature of Woolf's modernist narrative. The story is divided into small moments and thoughts rather than a single, unified plot. The narrative constantly shifts between different characters' perspectives, showing how each individual experiences reality differently.
+                            </p>
+                        </div>
+
+                        <!-- Technique 4 -->
+                        <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                            <h3 class="font-bold text-slate-900 mb-3 text-xl">4. Symbolism (Big Ben, Party, Flowers, Water)</h3>
+                            <p class="text-slate-700 leading-7 mb-4">
+                                Symbolism plays a crucial role in Mrs. Dalloway. Big Ben symbolizes the passage of time and its control over human life. The party represents social connection, performance, and the desire for unity, while flowers symbolize beauty, life, and transience.
+                            </p>
+                        </div>
+
+                        <!-- Technique 5 -->
+                        <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                            <h3 class="font-bold text-slate-900 mb-3 text-xl">5. Parallel Consciousness (Clarissa and Septimus)</h3>
+                            <p class="text-slate-700 leading-7 mb-4">
+                                Woolf creates a powerful parallel between the consciousness of Clarissa Dalloway and Septimus Warren Smith. Although they never meet, their inner lives reflect similar concerns about life, death, and identity. Clarissa represents social order and survival, while Septimus embodies psychological breakdown and despair.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- =========================
+             VIEW 3: MODEL QUESTIONS
+             ========================= -->
+        <div id="view-questions" class="section-view">
+            <header class="text-center mb-10 px-4">
+                <h1 class="text-3xl font-bold text-slate-900">Model Questions</h1>
+                <p class="text-slate-500">Comprehensive Exam Answers with Arabic Translation</p>
+            </header>
+
+            <div class="max-w-4xl mx-auto px-4 space-y-12">
+                <!-- Topic: Mrs. Dalloway Questions -->
+                <div class="space-y-8">
+                    <h2 class="text-2xl font-bold text-indigo-700 border-b-2 border-indigo-100 pb-2">Mrs. Dalloway</h2>
+                    
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">1. How does Woolf's representation of time challenge traditional narrative form?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">١. كيف يتحدى تمثيل وولف للزمن الشكل السردي التقليدي؟</h3>
+                        
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Virginia Woolf changes how stories tell time. She rejects the old Victorian way of moving in a straight line from start to finish (chronological order). Instead, she uses <strong>"psychological time."</strong> This means she focuses on how time <em>feels</em> inside our heads, rather than just looking at a clock.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-indigo-200 pr-4">
+                            تغير فيرجينيا وولف كيفية إخبار القصص بالوقت. ترفض الطريقة الفيكتورية القديمة في التحرك في خط مستقيم من البداية للنهاية (الترتيب الزمني). بدلاً من ذلك، تستخدم "الزمن النفسي". وهذا يعني أنها تركز على كيفية الشعور بالوقت داخل رؤوسنا، بدلاً من مجرد النظر إلى الساعة.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            For example, the entire novel happens in just one single day in London. However, because Woolf uses the "stream of consciousness" technique, we see decades of memories and past events. She contrasts this inner, fluid time with "mechanical time" (the striking of Big Ben). This allows her to blend the past and the present together. When Clarissa walks through Westminster, she remembers her youth at Bourton so vividly that the past exists at the same time as the present. Woolf shows that our identity is not made of a timeline, but of our continuous thoughts.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            على سبيل المثال، تدور أحداث الرواية بالكامل في يوم واحد فقط في لندن. ولكن لأن وولف تستخدم تقنية "تيار الوعي"، نرى عقودًا من الذكريات والأحداث الماضية. هي تباين بين هذا الزمن الداخلي السلس و"الزمن الميكانيكي" (دقات ساعة بيج بن). هذا يسمح لها بمزج الماضي والحاضر معًا. عندما تمشي كلاريسا عبر ويستمنستر، تتذكر شبابها في بورتون بوضوح شديد لدرجة أن الماضي يوجد في نفس وقت الحاضر. تظهر وولف أن هويتنا ليست مصنوعة من جدول زمني، بل من أفكارنا المستمرة.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-sm font-bold px-3 py-1 rounded-bl-lg">VIP</div>
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">2. How do Clarissa and Septimus reflect two sides of the same modern consciousness?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٢. كيف تعكس كلاريسا وسبتيموس جانبين لنفس الوعي الحديث؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Clarissa Dalloway and Septimus Warren Smith are "psychological doubles." Even though they never meet, they mirror each other. Clarissa represents the side that survives. She is a social hostess who hides her deep emotions and inner pain beneath a surface of manners and parties. She creates unity in her life through her social gatherings.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-indigo-200 pr-4">
+                             كلاريسا دالواي وسبتيموس وارن سميث هما "قرينان نفسيان". على الرغم من أنهما لم يتقابلا أبدًا، إلا أنهما يعكسان بعضهما البعض. تمثل كلاريسا الجانب الذي ينجو. هي مضيفة اجتماعية تخفي عواطفها العميقة وألمها الداخلي تحت سطح من الأخلاق والحفلات. هي تخلق وحدة في حياتها من خلال تجمعاتها الاجتماعية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Septimus, on the other hand, represents the side that collapses. He is a shell-shocked veteran who cannot hide his trauma. He is overwhelmed by his feelings and the horror of the world, leading him to madness. While Clarissa maintains social order, Septimus represents inner chaos. However, they share a deep connection. When Clarissa hears about his suicide at her party, she feels kinship, not horror. She realizes that his death preserved the inner integrity that she often has to sacrifice for society.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            سبتيموس، من ناحية أخرى، يمثل الجانب الذي ينهار. هو جندي سابق مصاب بصدمة الحرب ولا يستطيع إخفاء صدمته. تغمره مشاعره ورعب العالم، مما يقوده إلى الجنون. بينما تحافظ كلاريسا على النظام الاجتماعي، يمثل سبتيموس الفوضى الداخلية. ومع ذلك، يشتركان في اتصال عميق. عندما تسمع كلاريسا عن انتحاره في حفلتها، تشعر بالقرابة، وليس الرعب. تدرك أن موته حفظ النزاهة الداخلية التي تضطر هي غالبًا للتضحية بها من أجل المجتمع.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">3. How does the novel's setting—London after World War I—contribute to its modernist tone?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٣. كيف يساهم مكان الرواية - لندن بعد الحرب العالمية الأولى - في نغمتها الحداثية؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            The setting of post-war London acts like a character in the novel. The city is full of energy and noise—cars, buses, and advertisements. This mirrors the fast and fragmented way the characters think. The constant movement of the city matches the stream of consciousness in their heads.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-indigo-200 pr-4">
+                             يعمل مكان لندن بعد الحرب كأنه شخصية في الرواية. المدينة مليئة بالطاقة والضجيج - السيارات والحافلات والإعلانات. هذا يعكس الطريقة السريعة والمجزأة التي تفكر بها الشخصيات. الحركة المستمرة للمدينة تتطابق مع تيار الوعي في رؤوسهم.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            At the same time, the city is haunted. Beneath the busy surface, there is deep grief from the war. We see this through veterans like Septimus and the monuments in the streets. Woolf uses London to show a "collective consciousness," where private thoughts echo the public noise. The city is both vibrant and broken, just like the modern world itself.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            في الوقت نفسه، المدينة مسكونة. تحت السطح المزدحم، هناك حزن عميق من الحرب. نرى هذا من خلال المحاربين القدامى مثل سبتيموس والنصب التذكارية في الشوارع. تستخدم وولف لندن لإظهار "الوعي الجماعي"، حيث تردد الأفكار الخاصة صدى الضجيج العام. المدينة نابضة بالحياة ومكسورة في آن واحد، تمامًا مثل العالم الحديث نفسه.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                         <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-sm font-bold px-3 py-1 rounded-bl-lg">VIP</div>
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">4. How does Woolf's technique of stream of consciousness create empathy for her characters?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٤. كيف تخلق تقنية تيار الوعي عند وولف التعاطف مع شخصياتها؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Woolf uses stream of consciousness to remove the barrier between the reader and the characters. Instead of watching them from the outside, we are placed directly inside their minds. We feel their thoughts and emotions as they happen. This creates a deep sense of intimacy.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-indigo-200 pr-4">
+                            تستخدم وولف تيار الوعي لإزالة الحاجز بين القارئ والشخصيات. بدلاً من مشاهدتهم من الخارج، نوضع مباشرة داخل عقولهم. نشعر بأفكارهم وعواطفهم كما تحدث. هذا يخلق شعورًا عميقًا بالحميمية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            This technique also builds empathy by shifting smoothly between different people. We might jump from Clarissa's mind to a stranger on the street, and then to a suffering soldier. This shows us that everyone, no matter who they are, has a complex inner life. It humanizes isolation by showing that we are all connected by our private thoughts. Woolf turns reading into an act of compassion.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             هذه التقنية تبني التعاطف أيضًا من خلال الانتقال بسلاسة بين أشخاص مختلفين. قد نقفز من عقل كلاريسا إلى شخص غريب في الشارع، ثم إلى جندي يعاني. هذا يظهر لنا أن الجميع، بغض النظر عن من هم، لديهم حياة داخلية معقدة. إنها تضفي طابعًا إنسانيًا على العزلة من خلال إظهار أننا جميعًا متصلون بأفكارنا الخاصة. تحول وولف القراءة إلى فعل من أفعال الرحمة.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">5. Can Mrs. Dalloway be read as a feminist text? Why or why not?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٥. هل يمكن قراءة "السيدة دالواي" كنص نسوي؟ ولماذا؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Yes, it can be read as a feminist text, but in a "modernist" way. It does not preach political slogans. Instead, it makes the female mind the center of art. Woolf takes a woman's domestic life—buying flowers, planning a party—and treats it with the same seriousness that earlier writers gave to wars. This validates women's inner lives as worthy of literature.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-indigo-200 pr-4">
+                            نعم، يمكن قراءتها كنص نسوي، ولكن بطريقة "حداثية". هي لا ترفع شعارات سياسية. بدلاً من ذلك، تجعل العقل الأنثوي مركز الفن. تأخذ وولف الحياة المنزلية للمرأة - شراء الزهور، التخطيط لحفلة - وتعاملها بنفس الجدية التي أعطاها الكتاب السابقون للحروب. هذا يؤكد أن الحياة الداخلية للمرأة تستحق أن تكون أدباً.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Furthermore, the novel criticizes the limited roles society gives women. Clarissa is defined by her husband (she is "Mrs. Richard Dalloway"), which highlights her loss of identity. We see the cost of her choices: she chose a safe life with Richard over a passionate one with Peter or Sally. Woolf explores the struggle to define oneself beyond social expectations.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             علاوة على ذلك، تنتقد الرواية الأدوار المحدودة التي يمنحها المجتمع للمرأة. تعرف كلاريسا من خلال زوجها (هي "السيدة ريتشارد دالواي")، مما يسلط الضوء على فقدان هويتها. نرى تكلفة اختياراتها: لقد اختارت حياة آمنة مع ريتشارد بدلاً من حياة عاطفية مع بيتر أو سالي. تستكشف وولف الصراع لتحديد الذات أبعد من التوقعات الاجتماعية.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Topic: Beloved Questions -->
+                <div class="space-y-8">
+                    <h2 class="text-2xl font-bold text-orange-700 border-b-2 border-orange-100 pb-2">Beloved</h2>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">1. How does "Beloved" transform history into myth and myth into history?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">١. كيف تحول رواية "محبوبة" التاريخ إلى أسطورة والأسطورة إلى تاريخ؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Toni Morrison transforms history into myth by combining the brutal facts of slavery with supernatural elements. She does not just write a history book; she writes a ghost story. The character of Beloved is a perfect example: she is the literal ghost of a baby, but she is also a "mythic" symbol for the millions lost to slavery.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                             تحول توني موريسون التاريخ إلى أسطورة من خلال دمج الحقائق الوحشية للعبودية مع عناصر خارقة للطبيعة. هي لا تكتب مجرد كتاب تاريخ؛ بل تكتب قصة شبح. شخصية "محبوبة" هي مثال مثالي: هي الشبح الحرفي لطفل رضيع، لكنها أيضًا رمز "أسطوري" للملايين الذين فقدوا بسبب العبودية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            By doing this, Morrison blurs the line between reality and symbolism. History gives the story its painful truth, while myth provides a way to talk about trauma that is too terrible for normal words. Morrison shows that we need both history (facts) and myth (emotion) to truly understand the past.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                            من خلال القيام بذلك، تطمس موريسون الخط الفاصل بين الواقع والرمزية. يعطي التاريخ للقصة حقيقتها المؤلمة، بينما توفر الأسطورة طريقة للحديث عن صدمة مروعة للغاية لا يمكن التعبير عنها بالكلمات العادية. تظهر موريسون أننا بحاجة إلى كل من التاريخ (الحقائق) والأسطورة (العاطفة) لفهم الماضي حقًا.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">2. In what ways does Morrison's structure mirror trauma?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٢. بأي الطرق تعكس بنية موريسون الصدمة النفسية؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            The structure of the novel mirrors how the mind experiences trauma. The story is not told in a straight line (linear). Instead, it is fragmented and jumps back and forth between the past and present. This is exactly how trauma works: painful memories interrupt the present without warning.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                             بنية الرواية تعكس كيف يختبر العقل الصدمة. لا تُروى القصة في خط مستقيم. بدلاً من ذلك، هي مجزأة وتقفز جيئة وذهابًا بين الماضي والحاضر. هكذا تعمل الصدمة بالضبط: الذكريات المؤلمة تقاطع الحاضر دون سابق إنذار.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Morrison uses sudden flashbacks to show that the past is never really "over." The characters try to move forward, but the past keeps circling back to haunt them. By organizing the book in this broken way, Morrison forces the reader to feel the confusion and disruption that the characters feel.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                            تستخدم موريسون ذكريات الماضي المفاجئة لتظهر أن الماضي لا ينتهي أبدًا حقًا. تحاول الشخصيات المضي قدمًا، لكن الماضي يستمر في العودة لمطاردتهم. من خلال تنظيم الكتاب بهذه الطريقة المكسورة، تجبر موريسون القارئ على الشعور بالارتباك والاضطراب الذي تشعر به الشخصيات.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-sm font-bold px-3 py-1 rounded-bl-lg">VIP</div>
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">3. Is "Beloved" post-modern because it fragments truth, or because it declaims it?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٣. هل تعتبر "محبوبة" رواية ما بعد حداثية لأنها تفتت الحقيقة، أم لأنها تعلنها؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Beloved is postmodern because it <strong>fragments truth</strong>. Morrison does not preach one single, easy truth. Instead, she shows that truth is complicated and depends on who is telling the story. She breaks the narrative into pieces and uses different points of view (like Sethe's vs. Schoolteacher's) to show that reality is subjective.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                            "محبوبة" هي ما بعد حداثية لأنها <strong>تفتت الحقيقة</strong>. موريسون لا تعظ بحقيقة واحدة سهلة. بدلاً من ذلك، تظهر أن الحقيقة معقدة وتعتمد على من يروي القصة. هي تكسر السرد إلى قطع وتستخدم وجهات نظر مختلفة (مثل وجهة نظر سيث مقابل المدرس) لتظهر أن الواقع ذاتي.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Also, Morrison mixes historical facts with ghosts. This challenges the idea that "history" is the only way to know the truth. By showing us that memory is unreliable and that history is just a story constructed by people, she fits the definition of postmodernism. She makes us work through the fragments to find meaning.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                            أيضًا، تمزج موريسون الحقائق التاريخية مع الأشباح. هذا يتحدى فكرة أن "التاريخ" هو الطريقة الوحيدة لمعرفة الحقيقة. من خلال إظهار أن الذاكرة غير موثوقة وأن التاريخ هو مجرد قصة بناها الناس، فإنها تتناسب مع تعريف ما بعد الحداثة. هي تجعلنا نعمل من خلال الشظايا لإيجاد المعنى.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                         <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-sm font-bold px-3 py-1 rounded-bl-lg">VIP</div>
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">4. Compare Morrison's use of memory in "Beloved" to Woolf's use of memory in "Mrs. Dalloway".</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٤. قارن بين استخدام موريسون للذاكرة في "محبوبة" واستخدام وولف للذاكرة في "السيدة دالواي".</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Both authors use memory to mix the past with the present, but for different reasons. For Virginia Woolf in <em>Mrs. Dalloway</em>, memory is psychological. Clarissa's memories are triggered by simple things like flowers. They flow smoothly and help deepen her identity. Memory here is about the richness of the inner self.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                            يستخدم كلا المؤلفين الذاكرة لمزج الماضي بالحاضر، ولكن لأسباب مختلفة. بالنسبة لفيرجينيا وولف في <em>السيدة دالواي</em>، الذاكرة نفسية. تثار ذكريات كلاريسا بأشياء بسيطة مثل الزهور. تتدفق بسلاسة وتساعد على تعميق هويتها. الذاكرة هنا تدور حول ثراء الذات الداخلية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            For Toni Morrison in <em>Beloved</em>, memory is traumatic and dangerous. The characters call it "rememory." It is not a pleasant daydream; it is a painful burden that attacks them. While Woolf's memory is about individual consciousness, Morrison's memory is about collective suffering. However, both agree that the past is always active in the present.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                             بالنسبة لتوني موريسون في <em>محبوبة</em>، الذاكرة صادمة وخطيرة. تسميها الشخصيات "إعادة التذكر" (rememory). إنها ليست أحلام يقظة ممتعة؛ بل عبء مؤلم يهاجمهم. بينما تدور ذاكرة وولف حول الوعي الفردي، تدور ذاكرة موريسون حول المعاناة الجماعية. ومع ذلك، يتفق كلاهما على أن الماضي نشط دائمًا في الحاضر.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">5. What ethical responsibilities does Morrison place on the reader?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٥. ما هي المسؤوليات الأخلاقية التي تضعها موريسون على القارئ؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Morrison places a responsibility on the reader to "bear witness." She does not let us be passive. Instead, she asks us to face the horrors of slavery directly, without looking away. We must acknowledge the pain the characters suffered.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                            تضع موريسون مسؤولية على القارئ لكي "يشهد". هي لا تسمح لنا بأن نكون سلبيين. بدلاً من ذلك، تطلب منا مواجهة أهوال العبودية مباشرة، دون النظر بعيدًا. يجب أن نعترف بالألم الذي عانته الشخصيات.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Because the story is fragmented, the reader has to actively work to piece the history together. We are also asked to empathize with incredibly difficult choices, like Sethe's decision to kill her daughter to save her from slavery. Morrison forces us to confront complex moral situations, making reading an act of ethical participation.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                             ولأن القصة مجزأة، يتعين على القارئ العمل بنشاط لتجميع التاريخ معًا. يُطلب منا أيضًا التعاطف مع خيارات صعبة للغاية، مثل قرار سيث بقتل ابنتها لإنقاذها من العبودية. تجبرنا موريسون على مواجهة مواقف أخلاقية معقدة، مما يجعل القراءة عملاً من أعمال المشاركة الأخلاقية.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-sm font-bold px-3 py-1 rounded-bl-lg">VIP</div>
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">6. Compare between Mrs. Dalloway as a modern novel and Beloved as a postmodern novel.</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٦. قارن بين السيدة دالواي كرواية حديثة ومحبوبة كرواية ما بعد حديثة.</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            <em>Mrs. Dalloway</em> is a classic <strong>Modernist</strong> novel. Its main goal is to capture the "inner life" and consciousness of the individual. Woolf uses stream-of-consciousness to show how the mind works. She focuses on psychological realism—how life <em>feels</em> to one person.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-orange-200 pr-4">
+                            <em>السيدة دالواي</em> هي رواية <strong>حداثية</strong> كلاسيكية. هدفها الرئيسي هو التقاط "الحياة الداخلية" ووعي الفرد. تستخدم وولف تيار الوعي لإظهار كيفية عمل العقل. هي تركز على الواقعية النفسية - كيف <em>تبدو</em> الحياة لشخص واحد.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            <em>Beloved</em> is a <strong>Postmodern</strong> novel. It questions the nature of truth and history. Morrison fragments the narrative to show that there is no single "correct" version of history. She mixes realism with supernatural elements (ghosts), which challenges the rules of reality. While Modernism focuses on the individual mind, Postmodernism in <em>Beloved</em> focuses on rewriting history and questioning truth.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-orange-200 pr-4">
+                            <em>محبوبة</em> هي رواية <strong>ما بعد حداثية</strong>. هي تتساءل عن طبيعة الحقيقة والتاريخ. تفتت موريسون السرد لتظهر أنه لا توجد نسخة "صحيحة" واحدة للتاريخ. هي تمزج الواقعية مع عناصر خارقة للطبيعة (أشباح)، مما يتحدى قواعد الواقع. بينما تركز الحداثة على العقل الفردي، تركز ما بعد الحداثة في <em>محبوبة</em> على إعادة كتابة التاريخ والتشكيك في الحقيقة.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Topic: If on a Winter's Night Questions -->
+                <div class="space-y-8">
+                    <h2 class="text-2xl font-bold text-teal-700 border-b-2 border-teal-100 pb-2">If on a Winter's Night a Traveler</h2>
+                    
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">1. How does the use of 'you' affect the reading experience?</h3>
+                         <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">١. كيف يؤثر استخدام "أنت" على تجربة القراءة؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Calvino's use of "you" creates an immersive experience. It removes the wall between the reader and the book. By addressing the reader as the protagonist, Calvino forces you to become a character in the story. You are participating, not just watching.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-teal-200 pr-4">
+                            يخلق استخدام كالفينو لكلمة "أنت" تجربة غامرة. يزيل الجدار بين القارئ والكتاب. من خلال مخاطبة القارئ باعتباره بطل الرواية، يجبرك كالفينو على أن تصبح شخصية في القصة. أنت تشارك، لا تشاهد فقط.
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            This technique also creates "metacognition," which means it makes you aware that you are reading a book. It forces you to think about your role as a reader. You share the character's frustration because you are experiencing the same interrupted stories. It turns reading into an interactive game.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-teal-200 pr-4">
+                             تخلق هذه التقنية أيضًا "ما وراء المعرفة"، مما يعني أنها تجعلك تدرك أنك تقرأ كتابًا. تجبرك على التفكير في دورك كقارئ. أنت تشارك إحباط الشخصية لأنك تختبر نفس القصص المتقطعة. إنها تحول القراءة إلى لعبة تفاعلية.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-900 mb-2 text-xl">2. Why does Calvino deny narrative closure?</h3>
+                        <h3 class="arabic-text text-slate-600 mb-6 text-lg font-bold text-right" dir="rtl">٢. لماذا يرفض كالفينو الإغلاق السردي (النهايات المحددة)؟</h3>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            Calvino denies closure—meaning he never finishes the stories—to show that reading is about the journey, not the ending. He wants to show that the process of interpretation is more important than just finding out "what happens."
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 mb-6 text-right border-r-2 border-teal-200 pr-4">
+                            يرفض كالفينو الإغلاق - بمعنى أنه لا ينهي القصص أبدًا - ليظهر أن القراءة تدور حول الرحلة، وليس النهاية. يريد أن يظهر أن عملية التفسير أهم من مجرد معرفة "ماذا يحدث".
+                        </p>
+
+                        <p class="text-slate-700 leading-7 mb-4">
+                            This is a postmodern technique. It challenges the traditional rule that stories must have tidy endings. By leaving the plots unfinished, Calvino shows that meaning is not fixed. Instead, meaning is created collaboratively between the text and the reader in the moment of reading.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-teal-200 pr-4">
+                            هذه تقنية ما بعد حداثية. تتحدى القاعدة التقليدية القائلة بأن القصص يجب أن يكون لها نهايات مرتبة. بترك الحبكات غير مكتملة، يظهر كالفينو أن المعنى ليس ثابتًا. بدلاً من ذلك، يتم إنشاء المعنى بشكل تعاوني بين النص والقارئ في لحظة القراءة.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================
+             VIEW 4: QUOTATIONS (Full Analysis)
+             ========================= -->
+        <div id="view-quotes" class="section-view">
+            <header class="text-center mb-10 px-4">
+                <h1 class="text-3xl font-bold text-slate-900">Quotations</h1>
+                <p class="text-slate-500">Full Text & Comprehensive Analysis with Translation</p>
+            </header>
+
+            <div class="max-w-4xl mx-auto px-4 space-y-12">
+                
+                <!-- Quote 1 -->
+                <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "Mrs. Dalloway said she would buy the flowers herself. For Lucy had her work cut out for her... And then, thought Clarissa Dalloway, what a morning-fresh as if issued to children on a beach. What a lark! What a plunge! For so it had always seemed to her, when, with a little squeak of the hinges, which she could hear now, she had burst open the French windows and plunged at Bourton into the open air."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            This opening passage shows Woolf's modernist style perfectly. She uses a technique called <strong>Free Indirect Discourse</strong>. This means the narrator's voice mixes smoothly with Clarissa's inner thoughts, without using quotation marks. Phrases like "What a lark! What a plunge!" are clearly Clarissa's excitement.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                            يُظهر هذا المقطع الافتتاحي أسلوب وولف الحداثي بشكل مثالي. هي تستخدم تقنية تسمى <strong>الخطاب غير المباشر الحر</strong>. هذا يعني أن صوت الراوي يمتزج بسلاسة مع أفكار كلاريسا الداخلية، دون استخدام علامات التنصيص. عبارات مثل "يا لها من متعة! يا له من غوص!" هي بوضوح حماس كلاريسا.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            Woolf also uses this moment to collapse time. A simple sensation—the freshness of the morning air—instantly triggers a vivid memory of her youth at Bourton. This shows "psychological time": the past is not gone; it is alive in the present. This establishes that the novel focuses on inner experience, not external action.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            تستخدم وولف أيضًا هذه اللحظة لطي الزمن. إحساس بسيط - نضارة هواء الصباح - يثير فورًا ذكرى حية لشبابها في بورتون. هذا يظهر "الزمن النفسي": الماضي لم يذهب؛ إنه حي في الحاضر. هذا يثبت أن الرواية تركز على التجربة الداخلية، وليس الفعل الخارجي.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quote 2 -->
+                <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "How fresh, how calm, stiller than this of course, the air was in the early morning; like the flap of a wave; the kiss of a wave; chill and sharp and yet... solemn, feeling as she did, standing there at the open window, that something awful was about to happen... standing and looking until Peter Walsh said, 'Musing among the vegetables?'-was that it?... it was his sayings one remembered; his eyes, his pocket-knife, his smile..."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            This passage shows the <strong>Stream of Consciousness</strong> technique. Woolf uses long, fluid sentences that sound like water ("flap of a wave; the kiss of a wave") to copy the continuous flow of Clarissa's thoughts. It is not logical; it is emotional. The beauty of the morning makes her feel both joy and dread ("something awful was about to happen").
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                            يظهر هذا المقطع تقنية <strong>تيار الوعي</strong>. تستخدم وولف جملًا طويلة وسلسة تبدو مثل الماء ("رفرفة موجة؛ قبلة موجة") لنسخ التدفق المستمر لأفكار كلاريسا. إنه ليس منطقيًا؛ إنه عاطفي. جمال الصباح يجعلها تشعر بالفرح والرهبة معًا ("شيء فظيع كان على وشك الحدوث").
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            It also shows how memory works. Clarissa jumps from the scenery to the voice of Peter Walsh from years ago. Remembering his dialogue in the middle of her thoughts shows how our minds hold onto fragments of people. This emphasizes that our identity is built from these lingering pieces of the past.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             يظهر أيضًا كيف تعمل الذاكرة. تقفز كلاريسا من المشهد إلى صوت بيتر والش منذ سنوات. تذكر حواره في وسط أفكارها يظهر كيف تتمسك عقولنا بشظايا من الناس. هذا يؤكد أن هويتنا مبنية من هذه القطع الباقية من الماضي.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quote 3 -->
+                <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "She advanced, light, tall, very upright... There were flowers: delphiniums, sweet peas, bunches of lilac; and carnations, masses of carnations. There were roses; there were irises. Ah yes-so she breathed in the earthy garden sweet smell... turning her head from side to side among the irises and roses... And then, opening her eyes, how fresh like frilled linen clean from a laundry laid in wicker trays the roses looked..."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            Here, Woolf transforms a simple errand (buying flowers) into a deep aesthetic experience. The passage is full of sensory details—sight, smell, and touch. The language is intense, showing Clarissa's heightened sensitivity to the world.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                             هنا، تحول وولف مهمة بسيطة (شراء الزهور) إلى تجربة جمالية عميقة. المقطع مليء بالتفاصيل الحسية - الرؤية، الشم، واللمس. اللغة مكثفة، وتظهر حساسية كلاريسا العالية تجاه العالم.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            This represents a "Moment of Being," where time seems to stop, and the character is fully immersed in the beauty of the present. The long lists of flowers show that for Woolf, the meaning of life is found in these small, sensory moments rather than in big events. It prioritizes the inner emotional reaction.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            يمثل هذا "لحظة وجود" (Moment of Being)، حيث يبدو أن الوقت يتوقف، وتغرق الشخصية بالكامل في جمال الحاضر. تظهر القوائم الطويلة للزهور أنه بالنسبة لوولف، يوجد معنى الحياة في هذه اللحظات الحسية الصغيرة بدلاً من الأحداث الكبيرة. إنها تعطي الأولوية لرد الفعل العاطفي الداخلي.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quote 4 -->
+                <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "Septimus Warren Smith... with hazel eyes which had that look of apprehension in them which makes complete strangers apprehensive too. The world has raised its whip; where will it descend? Everything had come to a standstill. The throb of the motor engines sounded like a pulse irregularly drumming through an entire body."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            This passage introduces Septimus, the tragic double to Clarissa. Woolf uses powerful imagery to show his mental state. The phrase "The world has raised its whip" shows his paranoia and trauma. He feels that the world is punishing him and is full of danger.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                            يقدم هذا المقطع سبتيموس، القرين المأساوي لكلاريسا. تستخدم وولف صورًا قوية لإظهار حالته العقلية. تظهر عبارة "لقد رفع العالم سوطه" جنون العظمة وصدمته. يشعر أن العالم يعاقبه وأنه مليء بالخطر.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            Woolf blends the outside world with his internal feeling. The sound of the car engine is described as a "pulse irregularly drumming," connecting the machine to his own anxious heartbeat. This highlights the theme of war trauma (shell shock) and shows how a damaged mind sees the world as hostile.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             تمزج وولف العالم الخارجي بشعوره الداخلي. يوصف صوت محرك السيارة بأنه "نبض يقرع بشكل غير منتظم"، مما يربط الآلة بضربات قلبه القلقة. هذا يسلط الضوء على موضوع صدمة الحرب (صدمة القصف) ويظهر كيف يرى العقل المتضرر العالم كعدو.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Quote 5 -->
+                <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "The world wavered and quivered and threatened to burst into flames. It is I who am blocking the way, he thought... was he not weighted there, rooted to the pavement, for a purpose? But for what purpose?"
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            This passage takes us deep into Septimus's hallucinations. Woolf uses <strong>Free Indirect Discourse</strong> to show us the world exactly as he sees it. The world isn't actually burning, but to his shattered mind, it "wavered and quivered." This is psychological realism.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                            يأخذنا هذا المقطع عميقًا في هلوسات سبتيموس. تستخدم وولف <strong>الخطاب غير المباشر الحر</strong> لترينيا العالم كما يراه هو بالضبط. العالم لا يحترق بالفعل، ولكن بالنسبة لعقله المحطم، فإنه "تموج وارتجف". هذه هي الواقعية النفسية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            It also highlights his alienation and his desperate search for meaning. He believes he is "rooted" there for a cosmic purpose, showing his delusions. He is trying to find a reason for his suffering in a world that seems to have lost all meaning after the war.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             يسلط الضوء أيضًا على اغترابه وبحثه اليائس عن المعنى. يعتقد أنه "متجذر" هناك لغرض كوني، مما يظهر أوهامه. إنه يحاول إيجاد سبب لمعاناته في عالم يبدو أنه فقد كل معنى بعد الحرب.
+                        </p>
+                    </div>
+                </div>
+
+                 <!-- Quote 6 -->
+                 <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "...tears filled his eyes as he looked at the smoke words languishing and melting in the sky and bestowing upon him... one shape after another of unimaginable beauty..."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            Here, Woolf shows the other side of Septimus's madness: his extreme sensitivity to beauty. While ordinary people just see an advertisement in the sky, Septimus sees "unimaginable beauty" and a divine message.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                             هنا، تظهر وولف الجانب الآخر من جنون سبتيموس: حساسيته الشديدة للجمال. بينما يرى الناس العاديون مجرد إعلان في السماء، يرى سبتيموس "جمالاً لا يمكن تخيله" ورسالة إلهية.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            Woolf uses lyrical language ("languishing and melting") to show that his mental state, while painful, allows him to see truths that sane people miss. It connects him to Clarissa, who also has this deep sensitivity. This makes the reader empathize with his vision rather than just dismiss him as crazy.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                             تستخدم وولف لغة غنائية ("تذبل وتذوب") لتظهر أن حالته العقلية، على الرغم من كونها مؤلمة، تسمح له برؤية حقائق يفتقدها العقلاء. هذا يربطه بكلاريسا، التي تمتلك أيضًا هذه الحساسية العميقة. هذا يجعل القارئ يتعاطف مع رؤيته بدلاً من مجرد رفضه كمجنون.
+                        </p>
+                    </div>
+                </div>
+
+                 <!-- Quote 7 -->
+                 <div class="bg-white rounded-xl p-8 shadow-sm border-l-4 border-indigo-500">
+                    <p class="font-serif italic text-lg text-slate-800 mb-6 leading-relaxed bg-indigo-50 p-6 rounded-lg">
+                        "But this question of love (she thought, putting her coat away), this falling in love with women. Take Sally Seton; her relation in the old days with Sally Seton. Had not that, after all, been love? She sat on the floor-that was her first impression of Sally-she sat on the floor with her arms round her knees, smoking a cigarette... But all that evening she could not take her eyes off Sally. It was an extraordinary beauty of the kind she most admired..."
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <h4 class="text-base font-bold text-indigo-700 uppercase tracking-wide border-b border-indigo-100 pb-2">Analysis</h4>
+                        
+                        <p class="text-slate-700 leading-7">
+                            This passage explores Clarissa's memories of Sally Seton, showing the fluidity of her sexuality and the intensity of her past. Woolf uses associative memory: the simple act of putting away a coat triggers a deep reflection on love.
+                        </p>
+                        <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4 mb-4">
+                            يستكشف هذا المقطع ذكريات كلاريسا عن سالي سيتون، ويظهر سيولة حياتها الجنسية وكثافة ماضيها. تستخدم وولف الذاكرة الترابطية: الفعل البسيط المتمثل في وضع المعطف بعيدًا يثير تأملًا عميقًا في الحب.
+                        </p>
+
+                        <p class="text-slate-700 leading-7">
+                            The description of Sally (smoking, sitting on the floor) contrasts sharply with Clarissa's current, stiff life. It shows that Clarissa once admired rebellion and freedom. The passage admits that her feeling for Sally was "love," a pure passion different from her feelings for men. This highlights the hidden depths of Clarissa's character.
+                        </p>
+                         <p class="arabic-text text-slate-500 leading-7 text-right border-r-2 border-indigo-200 pr-4">
+                            يتناقض وصف سالي (تدخن، تجلس على الأرض) بشكل حاد مع حياة كلاريسا الحالية الجامدة. يظهر أن كلاريسا كانت تعجب بالتمرد والحرية ذات يوم. يعترف المقطع بأن شعورها تجاه سالي كان "حبًا"، شغفًا نقيًا مختلفًا عن مشاعرها تجاه الرجال. هذا يسلط الضوء على الأعماق الخفية لشخصية كلاريسا.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- =========================
+             VIEW 5: DEFINITIONS (Interactive Flip Cards)
+             ========================= -->
+        <div id="view-definitions" class="section-view">
+            <header class="text-center mb-10 px-4">
+                <h1 class="text-3xl font-bold text-slate-900">Definitions</h1>
+                <p class="text-slate-500">Interactive Flashcards - Click to Reveal</p>
+            </header>
+
+            <div class="max-w-5xl mx-auto px-4 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Card 1 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Bildungsroman</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">A "coming-of-age" story focusing on the psychological and moral growth of a character from youth to adulthood.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: Clarissa reflecting on her growth from Bourton.</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Stream of Consciousness</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">A narrative technique that captures the continuous, messy flow of thoughts and feelings, ignoring logical structure.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: Clarissa's thoughts flowing while buying flowers.</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Interior Monologue</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">A technique where a character's inner thoughts are expressed directly to the reader, giving insight into their mind.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: Sethe's silent reflections in Beloved.</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Free Indirect Discourse</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">Writing a character's inner thoughts using the third-person voice ("she thought"). Blends narrator and character.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: "What a lark! What a plunge!"</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Pastiche</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">Art that imitates the style of another work to celebrate it. A mixture of styles.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Parody</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">Imitating a style or work specifically to make fun of it or criticize it.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: Calvino mocking traditional novels.</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 7 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Intertextuality</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">The relationship between texts; when one text references, echoes, or depends on another.</p>
+                            <p class="text-sm mt-3 text-indigo-200"><em>Ex: Beloved referencing slave narratives.</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 8 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Epiphany</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">A sudden moment of realization or insight that changes how a character understands a problem.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 9 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Non-linear Structure</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">Events are not arranged in chronological order (1-2-3). The story jumps between past, present, and future.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 10 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3 class="font-bold text-indigo-700 text-xl">Foreshadowing</h3>
+                            <p class="text-xs text-slate-400 mt-2">(Click to reveal)</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <p class="font-medium">Providing clues or hints about what will happen later in the story.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h2 class="text-white font-bold text-xl mb-4">Novel Summary</h2>
+            <div class="flex justify-center gap-6 text-sm mb-8 flex-wrap">
+                <span class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-realism"></div> Realism</span>
+                <span class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-modernism"></div> Modernism</span>
+                <span class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-postmodernism"></div> Post-Modernism</span>
+                <span class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-metamodernism"></div> Metamodernism</span>
+            </div>
+            <p class="text-xs opacity-50">&copy; Study Guide</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Fade-in animation logic
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // View Switcher Logic
+        function switchTab(tabName) {
+            // Hide all views
+            document.querySelectorAll('.section-view').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show selected view
+            document.getElementById('view-' + tabName).classList.add('active');
+
+            // Update Nav Buttons (Desktop)
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.getElementById('btn-' + tabName);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            // Close Mobile Menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Scroll to top
+            window.scrollTo(0,0);
+        }
+
+        // Default Active Tab styling
+        document.getElementById('btn-history').classList.add('active');
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
